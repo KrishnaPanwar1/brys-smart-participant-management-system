@@ -78,6 +78,7 @@ npm run install:all
 ### 2. Configure Environment Variables
 Copy `backend/.env.example` to `backend/.env` and configure:
 - `DATABASE_URL` (PostgreSQL connection string) — or set `USE_EMBEDDED_PG=true` for local development without a separate PostgreSQL server.
+- `SUPABASE_DATABASE_URL` (optional) to use Supabase Postgres; when set, it takes precedence over `DATABASE_URL`. Use the connection string from your Supabase project's Database settings.
 - `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `DOCUMENT_URL_SECRET`, `AADHAAR_ENCRYPTION_KEY` (generate 64-char hex strings).
 - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` (for private document storage).
 
@@ -102,10 +103,13 @@ npm test
 
 ---
 
-## Supabase Private Bucket Setup
+## Supabase Database and Private Storage Setup
 
-1. Create a **Private** bucket in Supabase Storage named `ryps-private-documents` (do **not** mark it public).
-2. Ensure RLS policies deny all `anon` / `public` access; the backend accesses documents solely via `SUPABASE_SERVICE_ROLE_KEY` and generates time-limited signed URLs (`SIGNED_URL_TTL_SECONDS=300`) after enforcing Role-Based Access Control.
+1. In Supabase, open **Storage → New bucket** and create a **Private** bucket named `ryps-private-documents` (do **not** mark it public).
+2. Keep the bucket private and do not add public read policies. The backend accesses it with `SUPABASE_SERVICE_ROLE_KEY` and issues time-limited signed URLs (`SIGNED_URL_TTL_SECONDS=300`) after enforcing role-based access.
+3. Configure `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` only in the backend environment. Never expose the service-role key in frontend code or commit it to Git.
+4. To use Supabase as the app database, set `SUPABASE_DATABASE_URL` to the connection string from **Project Settings → Database**. Use the Session Pooler connection string when the deployment host requires IPv4 or pooled connections. The app's migrations run on startup.
+5. Supabase connection details are not committed. For Render, add `SUPABASE_DATABASE_URL`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` in the service's environment settings. The existing Render PostgreSQL database remains provisioned as a fallback; selecting Supabase does not migrate or delete its data.
 
 ---
 

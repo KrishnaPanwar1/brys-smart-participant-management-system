@@ -29,10 +29,12 @@ export const env = {
   frontendOrigin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173',
   trustProxy: process.env.TRUST_PROXY === 'true',
 
-  databaseUrl: process.env.DATABASE_URL || '',
+  databaseUrl: process.env.SUPABASE_DATABASE_URL || process.env.DATABASE_URL || '',
   useEmbeddedPg:
     process.env.USE_EMBEDDED_PG === 'true' ||
-    (!process.env.DATABASE_URL && !isProd),
+    (!process.env.SUPABASE_DATABASE_URL &&
+      !process.env.DATABASE_URL &&
+      !isProd),
   embeddedPgDataDir:
     process.env.EMBEDDED_PG_DATA_DIR ||
     path.join(os.tmpdir(), 'brys-control-centre-pgdata'),

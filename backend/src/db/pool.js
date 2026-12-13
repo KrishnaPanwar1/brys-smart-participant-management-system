@@ -65,10 +65,9 @@ export async function getPool() {
     throw new Error('DATABASE_URL must be configured in production');
   }
 
-  const sslConfig =
-    env.isProd && !env.databaseUrl.includes('localhost')
-      ? { rejectUnauthorized: false }
-      : false;
+  const databaseHost = new URL(env.databaseUrl).hostname;
+  const isLocalDatabase = ['localhost', '127.0.0.1', '[::1]'].includes(databaseHost);
+  const sslConfig = isLocalDatabase ? false : true;
 
   const pgPool = new Pool({
     connectionString: env.databaseUrl,
