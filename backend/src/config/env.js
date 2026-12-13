@@ -30,6 +30,7 @@ export const env = {
   trustProxy: process.env.TRUST_PROXY === 'true',
 
   databaseUrl: process.env.SUPABASE_DATABASE_URL || process.env.DATABASE_URL || '',
+  databaseSslCa: process.env.DATABASE_SSL_CA || '',
   useEmbeddedPg:
     process.env.USE_EMBEDDED_PG === 'true' ||
     (!process.env.SUPABASE_DATABASE_URL &&

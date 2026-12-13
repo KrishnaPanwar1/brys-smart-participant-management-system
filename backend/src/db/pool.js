@@ -67,7 +67,11 @@ export async function getPool() {
 
   const databaseHost = new URL(env.databaseUrl).hostname;
   const isLocalDatabase = ['localhost', '127.0.0.1', '[::1]'].includes(databaseHost);
-  const sslConfig = isLocalDatabase ? false : true;
+  const sslConfig = isLocalDatabase
+    ? false
+    : env.databaseSslCa
+      ? { ca: env.databaseSslCa }
+      : true;
 
   const pgPool = new Pool({
     connectionString: env.databaseUrl,
