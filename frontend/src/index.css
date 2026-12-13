@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-primary: #10213A;
+  --color-navy-secondary: #172F4D;
+  --color-gold-accent: #C9A24D;
+  --color-saffron: #F59E0B;
+  --color-teal-verified: #0D9488;
+  --color-bg-app: #F4F6F9;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #F4F6F9;
+  color: #0F172A;
+}
+
+h1, h2, h3, .font-formal {
+  font-family: var(--font-sans);
+  letter-spacing: -0.01em;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.bg-parliament-canvas {
+  background-image: linear-gradient(
+      to right,
+      rgba(248, 250, 252, 0.92),
+      rgba(248, 250, 252, 0.84),
+      rgba(248, 250, 252, 0.78)
+    ),
+    url('/images/parliament-bg.jpg');
+  background-size: cover;
+  background-position: center right;
+  background-attachment: fixed;
+}
+
+.gold-blue-frame {
+  background-image: url('/images/gold-blue-border.jpg');
+  background-repeat: repeat;
+  background-size: 150px 150px;
+}
+
+.gold-blue-card {
+  border: 1.5px solid rgba(201, 162, 77, 0.45);
+  box-shadow: 0 2px 10px rgba(16, 33, 58, 0.06);
+}
+
+.interactive-card {
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.interactive-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(16, 33, 58, 0.1);
+  border-color: #C9A24D;
+}
+
+.a4-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  box-sizing: border-box;
+  background: #FFFFFF;
+  color: #0F172A;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body.printing-a4-modal #root {
+    display: none !important;
+  }
+  .a4-print-portal {
+    position: static !important;
+    inset: auto !important;
+    background: #FFFFFF !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+  .a4-sheet {
+    width: 190mm !important;
+    min-height: 277mm !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-top: 2mm solid #C9A24D !important;
+    margin: 0 !important;
+    padding: 5mm !important;
+  }
+}

@@ -1,0 +1,16 @@
+node_modules/
+**/node_modules/
+
+**/.env*
+!**/.env.example
+
+**/.private-storage/
+**/private-storage/
+**/.local-pgdata/
+**/dist/
+**/coverage/
+
+*.log
+npm-debug.log*
+*.sqlite
+*.sqlite3
