@@ -110,6 +110,7 @@ npm test
 3. Configure `SUPABASE_URL` and `SUPABASE_SECRET_KEY` only in the backend environment. Never expose the secret key in frontend code or commit it to Git. `SUPABASE_SERVICE_ROLE_KEY` remains supported as a legacy environment variable.
 4. To use Supabase as the app database, set `SUPABASE_DATABASE_URL` to the connection string from **Project Settings → Database**. Use the Session Pooler connection string when the deployment host requires IPv4 or pooled connections. The app's migrations run on startup.
 5. Supabase connection details are not committed. For Render, add `SUPABASE_DATABASE_URL`, `SUPABASE_URL`, and `SUPABASE_SECRET_KEY` in the service's environment settings. The existing Render PostgreSQL database remains provisioned as a fallback; selecting Supabase does not migrate or delete its data.
+6. Migration `006_supabase_rls.sql` enables row-level security and removes direct table/sequence grants from Supabase `anon` and `authenticated` roles. The backend connects through its server-side PostgreSQL credentials; the browser should not query these tables with the publishable key.
 
 ---
 

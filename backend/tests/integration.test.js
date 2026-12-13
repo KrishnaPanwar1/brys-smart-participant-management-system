@@ -28,6 +28,28 @@ afterAll(async () => {
 });
 
 describe('BRYS Control Centre Two-Role Integration Suite', () => {
+  it('enables row-level security for application tables', async () => {
+    const result = await query(
+      `SELECT relname
+       FROM pg_class
+       WHERE relnamespace = 'public'::regnamespace
+         AND relrowsecurity = TRUE`
+    );
+
+    const protectedTables = new Set(result.rows.map((row) => row.relname));
+    for (const table of [
+      'users',
+      'user_sessions',
+      'participants',
+      'participant_documents',
+      'rooms',
+      'room_allocations',
+      'schema_migrations',
+    ]) {
+      expect(protectedTables.has(table)).toBe(true);
+    }
+  });
+
   it('requires initial setup when 0 users exist and creates Super Admin securely', async () => {
     const statusRes = await request(app).get('/api/auth/setup-status');
     expect(statusRes.status).toBe(200);
