@@ -71,7 +71,8 @@ export const env = {
     process.env.INITIAL_ADMIN_NAME || 'RYPS Super Administrator',
 
   supabaseUrl: process.env.SUPABASE_URL || '',
-  supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
+  supabaseSecretKey:
+    process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '',
   supabaseStorageBucket:
     process.env.SUPABASE_STORAGE_BUCKET || 'ryps-private-documents',
   signedUrlTtlSeconds: parseInt(

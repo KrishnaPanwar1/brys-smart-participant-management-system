@@ -6,13 +6,13 @@ import { env } from '../config/env.js';
 let supabaseClient = null;
 
 function isSupabaseConfigured() {
-  return Boolean(env.supabaseUrl && env.supabaseServiceRoleKey);
+  return Boolean(env.supabaseUrl && env.supabaseSecretKey);
 }
 
 function getSupabase() {
   if (!isSupabaseConfigured()) return null;
   if (!supabaseClient) {
-    supabaseClient = createClient(env.supabaseUrl, env.supabaseServiceRoleKey, {
+    supabaseClient = createClient(env.supabaseUrl, env.supabaseSecretKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
   }

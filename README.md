@@ -80,7 +80,7 @@ Copy `backend/.env.example` to `backend/.env` and configure:
 - `DATABASE_URL` (PostgreSQL connection string) — or set `USE_EMBEDDED_PG=true` for local development without a separate PostgreSQL server.
 - `SUPABASE_DATABASE_URL` (optional) to use Supabase Postgres; when set, it takes precedence over `DATABASE_URL`. Use the connection string from your Supabase project's Database settings.
 - `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `DOCUMENT_URL_SECRET`, `AADHAAR_ENCRYPTION_KEY` (generate 64-char hex strings).
-- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` (for private document storage).
+- `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_STORAGE_BUCKET` (for private document storage). Keep the secret key backend-only.
 
 ### 3. Run Database Migrations & Initial Seed
 ```bash
@@ -106,10 +106,10 @@ npm test
 ## Supabase Database and Private Storage Setup
 
 1. In Supabase, open **Storage → New bucket** and create a **Private** bucket named `ryps-private-documents` (do **not** mark it public).
-2. Keep the bucket private and do not add public read policies. The backend accesses it with `SUPABASE_SERVICE_ROLE_KEY` and issues time-limited signed URLs (`SIGNED_URL_TTL_SECONDS=300`) after enforcing role-based access.
-3. Configure `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` only in the backend environment. Never expose the service-role key in frontend code or commit it to Git.
+2. Keep the bucket private and do not add public read policies. The backend accesses it with `SUPABASE_SECRET_KEY` and issues time-limited signed URLs (`SIGNED_URL_TTL_SECONDS=300`) after enforcing role-based access.
+3. Configure `SUPABASE_URL` and `SUPABASE_SECRET_KEY` only in the backend environment. Never expose the secret key in frontend code or commit it to Git. `SUPABASE_SERVICE_ROLE_KEY` remains supported as a legacy environment variable.
 4. To use Supabase as the app database, set `SUPABASE_DATABASE_URL` to the connection string from **Project Settings → Database**. Use the Session Pooler connection string when the deployment host requires IPv4 or pooled connections. The app's migrations run on startup.
-5. Supabase connection details are not committed. For Render, add `SUPABASE_DATABASE_URL`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` in the service's environment settings. The existing Render PostgreSQL database remains provisioned as a fallback; selecting Supabase does not migrate or delete its data.
+5. Supabase connection details are not committed. For Render, add `SUPABASE_DATABASE_URL`, `SUPABASE_URL`, and `SUPABASE_SECRET_KEY` in the service's environment settings. The existing Render PostgreSQL database remains provisioned as a fallback; selecting Supabase does not migrate or delete its data.
 
 ---
 
@@ -122,7 +122,7 @@ A complete Infrastructure-as-Code blueprint is provided in `render.yaml`:
 3. Render provisions:
    - PostgreSQL database (`ryps-postgres`)
    - Node.js Web Service (`ryps-control-centre`) that builds the React Vite frontend into `frontend/dist`, runs `npm run migrate --prefix backend && npm run seed --prefix backend`, and serves both API and frontend over HTTPS.
-4. Set the remaining secret environment variables in Render (`INITIAL_ADMIN_PASSWORD`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `FRONTEND_ORIGIN`).
+4. Set the remaining secret environment variables in Render (`INITIAL_ADMIN_PASSWORD`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `FRONTEND_ORIGIN`).
 
 ---
 
