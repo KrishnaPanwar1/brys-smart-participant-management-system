@@ -122,8 +122,10 @@ A complete Infrastructure-as-Code blueprint is provided in `render.yaml`:
 2. In Render Dashboard, choose **New + → Blueprint** and select the repository.
 3. Render provisions:
    - PostgreSQL database (`ryps-postgres`)
-   - Node.js Web Service (`ryps-control-centre`) that builds the React Vite frontend into `frontend/dist`, runs `npm run migrate --prefix backend && npm run seed --prefix backend`, and serves both API and frontend over HTTPS.
+   - Node.js Web Service (`ryps-control-centre`) that installs backend and frontend dependencies, builds the React Vite frontend into `frontend/dist`, runs `npm run migrate --prefix backend && npm run seed --prefix backend`, and serves both API and frontend over HTTPS.
 4. Set the remaining secret environment variables in Render (`INITIAL_ADMIN_PASSWORD`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `FRONTEND_ORIGIN`).
+
+For a Web Service created directly from the GitHub repository instead of the Blueprint, set **Root Directory** to the repository root, **Build Command** to `npm run build`, and **Start Command** to `npm run migrate --prefix backend && npm run seed --prefix backend && npm start --prefix backend`. The root build script installs both packages before running Vite.
 
 ---
 

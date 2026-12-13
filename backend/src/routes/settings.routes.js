@@ -135,10 +135,9 @@ router.get(
         await Promise.all([
           query(
             `SELECT id, registration_id, full_name, date_of_birth, gender, mobile, email,
-                    state, district, full_address, emergency_contact, aadhaar_last4,
-                    food_preference, special_food_request, accommodation_required,
-                    reporting_date, reporting_time, registration_category,
-                    identity_status, payment_status, overall_status, created_at
+                    state, district, aadhaar_last4, accommodation_required,
+                    reporting_date, reporting_time, arrival_info, registration_category,
+                    special_requirements, admin_remarks, identity_status, overall_status, created_at
              FROM participants ORDER BY registration_id`
           ),
           query('SELECT * FROM verifications'),

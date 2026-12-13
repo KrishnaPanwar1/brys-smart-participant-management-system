@@ -1,5 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import fs from 'fs';
+import path from 'path';
 import request from 'supertest';
+import { PGlite } from '@electric-sql/pglite';
 import { resetPoolForTest, query } from '../src/db/pool.js';
 import { runMigrations } from '../src/db/migrate.js';
 import { seedDefaults } from '../src/db/seed.js';
@@ -38,12 +41,19 @@ describe('BRYS Control Centre Two-Role Integration Suite', () => {
 
     const protectedTables = new Set(result.rows.map((row) => row.relname));
     for (const table of [
+      'app_settings',
+      'desks',
       'users',
       'user_sessions',
       'participants',
       'participant_documents',
+      'verifications',
+      'attendance',
+      'attendance_history',
       'rooms',
       'room_allocations',
+      'meal_distributions',
+      'audit_logs',
       'schema_migrations',
     ]) {
       expect(protectedTables.has(table)).toBe(true);
@@ -356,5 +366,108 @@ describe('BRYS Control Centre Two-Role Integration Suite', () => {
 
     const prof = await superAdminAgent.get(`/api/participants/${createdParticipantId}`);
     expect(prof.body.activityHistory).toBeUndefined();
+  });
+
+  it('executes consolidated root schema.sql cleanly on a fresh PostgreSQL instance', async () => {
+    const schemaPath = path.resolve(process.cwd(), '../schema.sql');
+    const rawSql = fs
+      .readFileSync(schemaPath, 'utf8')
+      .replace(/CREATE EXTENSION IF NOT EXISTS "pgcrypto";/gi, '');
+    const freshDb = new PGlite();
+    await freshDb.waitReady;
+    await freshDb.exec(rawSql);
+
+    const desks = await freshDb.query('SELECT code FROM desks ORDER BY code');
+    expect(desks.rows.map((r) => r.code)).toEqual(['DESK-01', 'DESK-02', 'DESK-03']);
+
+    const tableNames = await freshDb.query(
+      `SELECT table_name FROM information_schema.tables
+       WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`
+    );
+    const createdTables = new Set(tableNames.rows.map((row) => row.table_name));
+    for (const table of [
+      'app_settings',
+      'desks',
+      'users',
+      'user_sessions',
+      'participants',
+      'participant_documents',
+      'verifications',
+      'attendance',
+      'attendance_history',
+      'rooms',
+      'room_allocations',
+      'meal_distributions',
+      'audit_logs',
+      'schema_migrations',
+    ]) {
+      expect(createdTables.has(table)).toBe(true);
+    }
+
+    const participantColumns = await freshDb.query(
+      `SELECT column_name FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'participants'`
+    );
+    const createdParticipantColumns = new Set(
+      participantColumns.rows.map((row) => row.column_name)
+    );
+    for (const column of [
+      'full_address',
+      'emergency_contact',
+      'food_preference',
+      'special_food_request',
+      'payment_status',
+    ]) {
+      expect(createdParticipantColumns.has(column)).toBe(true);
+    }
+
+    const protectedTables = await freshDb.query(
+      `SELECT relname FROM pg_class
+       WHERE relnamespace = 'public'::regnamespace AND relrowsecurity = TRUE`
+    );
+    const protectedTableNames = new Set(protectedTables.rows.map((row) => row.relname));
+    for (const table of [
+      'app_settings',
+      'desks',
+      'users',
+      'user_sessions',
+      'participants',
+      'participant_documents',
+      'verifications',
+      'attendance',
+      'attendance_history',
+      'rooms',
+      'room_allocations',
+      'meal_distributions',
+      'audit_logs',
+      'schema_migrations',
+    ]) {
+      expect(protectedTableNames.has(table)).toBe(true);
+    }
+
+    const migratedColumns = await query(
+      `SELECT table_name, column_name FROM information_schema.columns
+       WHERE table_schema = 'public'`
+    );
+    const consolidatedColumns = await freshDb.query(
+      `SELECT table_name, column_name FROM information_schema.columns
+       WHERE table_schema = 'public'`
+    );
+    const migrationSchema = migratedColumns.rows
+      .map((row) => `${row.table_name}.${row.column_name}`)
+      .sort();
+    const consolidatedSchema = consolidatedColumns.rows
+      .map((row) => `${row.table_name}.${row.column_name}`)
+      .sort();
+    expect(consolidatedSchema).toEqual(migrationSchema);
+
+    // Verify 2-role constraint in schema.sql
+    await expect(
+      freshDb.query(
+        `INSERT INTO users (user_id, full_name, password_hash, role) VALUES ('u1', 'Test', 'hash', 'ADMIN')`
+      )
+    ).rejects.toThrow();
+
+    await freshDb.close();
   });
 });

@@ -3,7 +3,7 @@ services:
     name: ryps-control-centre
     runtime: node
     plan: starter
-    buildCommand: npm install --prefix backend && npm install --prefix frontend && npm run build --prefix frontend
+    buildCommand: npm run build
     startCommand: npm run migrate --prefix backend && npm run seed --prefix backend && npm start --prefix backend
     healthCheckPath: /api/health
     envVars:

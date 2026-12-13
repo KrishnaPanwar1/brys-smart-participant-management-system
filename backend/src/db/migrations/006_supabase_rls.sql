@@ -1,21 +1,30 @@
 -- Keep application tables private from Supabase Data API client roles.
-ALTER TABLE public.app_settings ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.desks ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.user_sessions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.participants ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.participant_documents ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.verifications ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.attendance ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.attendance_history ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.rooms ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.room_allocations ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.meal_distributions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.schema_migrations ENABLE ROW LEVEL SECURITY;
-
 DO $$
+DECLARE
+  tbl text;
+  tables text[] := ARRAY[
+    'app_settings',
+    'desks',
+    'users',
+    'user_sessions',
+    'participants',
+    'participant_documents',
+    'verifications',
+    'attendance',
+    'attendance_history',
+    'rooms',
+    'room_allocations',
+    'meal_distributions',
+    'audit_logs',
+    'schema_migrations'
+  ];
 BEGIN
+  FOREACH tbl IN ARRAY tables LOOP
+    IF to_regclass('public.' || tbl) IS NOT NULL THEN
+      EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', tbl);
+    END IF;
+  END LOOP;
+
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
     EXECUTE 'REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM anon';
     EXECUTE 'REVOKE ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public FROM anon';
